@@ -7,7 +7,7 @@ require recipes-bsp/u-boot/u-boot.inc
 PROVIDES += "u-boot"
 DEPENDS:append = " python3 dtc-native bison-native libarchive-native xxd-native "
 
-RDEPENDS:${PN}:append = " fs-installscript"
+do_deploy[depends] += "fs-installscript:do_deploy"
 
 
 # Use this to build from local source
