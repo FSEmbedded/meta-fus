@@ -13,7 +13,7 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 # The device keyring (ca.cert.pem) is replaced with the real CA from the
 # external, generated signing material (FUS_UPDATE_KEYRING_FILE) instead of
 # the empty upstream placeholder — see do_install:append below. The keyring
-# is generated out of band (meta-fus-sdk/scripts/fus-update-gen-certs.sh); we only read it here.
+# is generated out of band (meta-fsup/scripts/fus-update-gen-certs.sh); we only read it here.
 
 # the generated slot configuration carries this machine's compatible string,
 # so the package cannot be shared between machines of one architecture.

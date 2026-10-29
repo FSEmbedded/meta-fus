@@ -33,7 +33,7 @@ REQUIRED_DISTRO_FEATURES = "fus-update"
 # host-side contract tests; nothing test-related is installed or shipped. The
 # second one covers the verbs. Its boot-guard cases need the container runtime,
 # which another recipe owns and this work directory does not hold, so they are
-# skipped here and covered by tools/test-update-door.sh, which runs the same
+# skipped here and covered by tests/test-update-door.sh, which runs the same
 # file against all three sources.
 do_compile() {
     sh ${WORKDIR}/test-pending-state.sh ${WORKDIR}/pending-state.sh

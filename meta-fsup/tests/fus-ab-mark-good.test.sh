@@ -13,7 +13,7 @@ DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 fus_test_init
 fail=0
 
-FILES="${DIR}/../meta-fus-bsp/recipes-core/fus-ab-mark-good/files"
+FILES="${DIR}/../recipes-core/fus-ab-mark-good/files"
 SCRIPT="${FILES}/fus-ab-mark-good"
 UNIT="${FILES}/fus-ab-mark-good.service"
 for f in "${SCRIPT}" "${UNIT}"; do

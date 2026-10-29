@@ -6,7 +6,7 @@
 set -u
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-WRAPPER="${FUS_USB_WRAPPER:-$HERE/../meta-fus-bsp/recipes-core/fus-usb-update/files/fus-usb-update.sh}"
+WRAPPER="${FUS_USB_WRAPPER:-$HERE/../recipes-core/fus-usb-update/files/fus-usb-update.sh}"
 [ -f "$WRAPPER" ] || { echo "FAIL: wrapper not found" >&2; exit 1; }
 
 fails=0
@@ -580,8 +580,8 @@ teardown
 # The recipe's selfcheck is BitBake shell; extracted, given a bbfatal and a
 # fabricated ${D}, it runs as plain sh. This checks the assertions themselves.
 # Whether the recipe wires them is a build run, not a hermetic case.
-SELFCHECK_CLASS="$HERE/../meta-fus-sdk/classes-recipe/fus-selfcheck.bbclass"
-UNIT="$HERE/../meta-fus-bsp/recipes-core/fus-usb-update/files/fus-usb-update.service"
+SELFCHECK_CLASS="$HERE/../classes-recipe/fus-selfcheck.bbclass"
+UNIT="$HERE/../recipes-core/fus-usb-update/files/fus-usb-update.service"
 
 selfcheck_accepts() { # <unit text>
     _sc="$T/selfcheck"

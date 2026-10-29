@@ -83,7 +83,7 @@ RAUC_SLOT_boot[depends] = "fus-update-boot-image:do_deploy"
 RAUC_SLOT_boot[hooks] = "post-install"
 
 # Sign with the external dev signing material (paths from features.inc).
-# Generated out of band (meta-fus-sdk/scripts/fus-update-gen-certs.sh); never committed to git.
+# Generated out of band (meta-fsup/scripts/fus-update-gen-certs.sh); never committed to git.
 RAUC_KEYRING_FILE ?= "${FUS_UPDATE_KEYRING_FILE}"
 RAUC_KEY_FILE     ?= "${FUS_UPDATE_SIGN_KEY_FILE}"
 RAUC_CERT_FILE    ?= "${FUS_UPDATE_SIGN_CERT_FILE}"

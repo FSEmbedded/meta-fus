@@ -176,6 +176,7 @@ else
 	echo "" >> "$BUILD_DIR/conf/bblayers.conf"
 	add_layer "meta-fus/meta-fus-bsp"
 	add_layer "meta-fus/meta-fus-sdk"
+	add_layer "meta-fus/meta-fsup"
 	add_layer "meta-fus-nboot"
 	add_layer "meta-silex-fus"
 

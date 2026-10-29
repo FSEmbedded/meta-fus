@@ -22,6 +22,7 @@ case "$0" in
 *)   _self_dir=. ;;
 esac
 DIR=$(CDPATH='' cd -- "$_self_dir" && pwd)
+TOOLS="$DIR/../scripts"
 # shellcheck disable=SC1091
 . "$DIR/fus-test-lib.sh"
 # MK and VERIFY are deliberately NOT set here: they are set below, after the
@@ -49,14 +50,14 @@ fus_test_init
 fail=0
 
 # The claim under test is "a COPIED tool set plus the real tools builds a
-# valid bundle", so the run happens from a copy, not from tools/. install-check
+# valid bundle", so the run happens from a copy, not from scripts/. install-check
 # is dereferenced (`cp -L`): a preserved symlink would reach back into the
 # layer and prove nothing about a detached copy.
 SET="$TMP/toolset"; mkdir -p "$SET"
-for _f in "$DIR"/fus-*.sh; do
+for _f in "$TOOLS"/fus-*.sh; do
     cp "$_f" "$SET/" || { echo "FAIL: cannot copy $_f" >&2; exit 1; }
 done
-cp -L "$DIR/install-check" "$SET/install-check" || {
+cp -L "$TOOLS/install-check" "$SET/install-check" || {
     echo "FAIL: cannot copy install-check" >&2; exit 1; }
 chmod +x "$SET"/fus-*.sh
 MK="$SET/fus-mk-fw-bundle.sh"

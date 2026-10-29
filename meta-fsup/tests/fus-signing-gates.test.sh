@@ -7,7 +7,7 @@
 set -u
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-CLASS="${FUS_SELFCHECK_CLASS:-$HERE/../meta-fus-sdk/classes-recipe/fus-selfcheck.bbclass}"
+CLASS="${FUS_SELFCHECK_CLASS:-$HERE/../classes-recipe/fus-selfcheck.bbclass}"
 [ -f "$CLASS" ] || { echo "FAIL: $CLASS not found" >&2; exit 1; }
 
 fails=0

@@ -20,11 +20,11 @@ DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 fus_test_init
 fail=0
 
-BSP="${DIR}/../meta-fus-bsp"
+BSP="${DIR}/../../meta-fus-bsp"
 FILES="${BSP}/recipes-bsp/u-boot/files"
 RENDER="${FILES}/fus-fw-env-render"
 SETUP="${FILES}/fus-uboot-env-setup"
-CLASS="${DIR}/../meta-fus-sdk/classes-recipe/fus-selfcheck.bbclass"
+CLASS="${DIR}/../classes-recipe/fus-selfcheck.bbclass"
 for f in "${RENDER}" "${SETUP}" "${CLASS}"; do
     [ -f "${f}" ] || skip "layer file missing: ${f}"
 done

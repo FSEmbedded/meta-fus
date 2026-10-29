@@ -155,7 +155,7 @@ fus_selfcheck_signing_material() {
         if [ ! -f "$f" ]; then
             bbfatal "$ctx: signing material missing: $f. Generate the dev \
 signing material out of band first, e.g.: \
-meta-fus-sdk/scripts/fus-update-gen-certs.sh. A key held in a \
+meta-fsup/scripts/fus-update-gen-certs.sh. A key held in a \
 token is named by a pkcs11: URI and is not looked for on disk."
         fi
     done
@@ -180,7 +180,7 @@ live in a token."
         esac
         if [ ! -f "$f" ]; then
             bbfatal "$ctx: keyring missing: $f. Generate the dev signing material \
-out of band first, e.g.: meta-fus-sdk/scripts/fus-update-gen-certs.sh"
+out of band first, e.g.: meta-fsup/scripts/fus-update-gen-certs.sh"
         fi
     done
 }

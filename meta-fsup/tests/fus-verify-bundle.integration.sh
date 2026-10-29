@@ -25,9 +25,10 @@ case "$0" in
 *)   _self_dir=. ;;
 esac
 DIR=$(CDPATH='' cd -- "$_self_dir" && pwd)
+TOOLS="$DIR/../scripts"
 # shellcheck disable=SC1091
 . "$DIR/fus-test-lib.sh"
-VERIFY="$DIR/fus-verify-bundle.sh"
+VERIFY="$TOOLS/fus-verify-bundle.sh"
 
 FUS_IT_BUNDLE="${FUS_IT_BUNDLE:-}"
 FUS_IT_BUNDLE_FW="${FUS_IT_BUNDLE_FW:-}"

@@ -1,7 +1,8 @@
 # distro feature policy for the F&S A/B update configuration. required by every
-# distro of this family, so each one ships the update channel by default: that
-# is what makes security updates deliverable over the support period.
-# FUS_UPDATE_AB and FUS_UPDATE (end of this file) turn it off.
+# distro of this family wherever this layer is in the build, so each one ships
+# the update channel by default: that is what makes security updates
+# deliverable over the support period. FUS_UPDATE_AB and FUS_UPDATE (end of
+# this file) turn it off.
 #
 # a build on a foreign distro (the qemuarm64 oeqa multiconfig, for one) does not
 # get it that way and must require this file itself.

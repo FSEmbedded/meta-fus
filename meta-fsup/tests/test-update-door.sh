@@ -9,7 +9,7 @@
 set -eu
 
 here=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
-core="$here/meta-fus-bsp/recipes-core"
+core="$here/recipes-core"
 
 confirm="$core/fus-update-confirm/files/fus-update-confirm"
 lib="$core/fus-update-confirm/files/pending-state.sh"

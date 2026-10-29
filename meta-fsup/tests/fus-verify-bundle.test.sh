@@ -10,12 +10,13 @@
 set -u
 
 DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+TOOLS="$DIR/../scripts"
 # shellcheck disable=SC1091
 . "$DIR/fus-test-lib.sh"
 fus_test_init
 fail=0
 
-VERIFY="$DIR/fus-verify-bundle.sh"
+VERIFY="$TOOLS/fus-verify-bundle.sh"
 
 KEYRING="$TMP/ca.pem";           printf 'stub keyring\n' > "$KEYRING"
 EMPTY_KEYRING="$TMP/empty.pem";  : > "$EMPTY_KEYRING"
@@ -232,7 +233,7 @@ has "stdout names the identity file"  "identity_out=$TMP/id.txt" "$TMP/io.out"
         printf "RAUC_IMAGE_DIGEST_%s='d'\nRAUC_IMAGE_SIZE_%s='1'\nRAUC_IMAGE_HOOKS_%s=''\n" "$_i" "$_i" "$_i"
     done
 } > "$TMP/surplus.shell"
-( . "$DIR/fus-bundle-lib.sh" && fus_identity_from_shell "$TMP/surplus.shell" ) \
+( . "$TOOLS/fus-bundle-lib.sh" && fus_identity_from_shell "$TMP/surplus.shell" ) \
     > /dev/null 2> "$TMP/surplus.err"
 check "image entries beyond the count -> 8" 8 "$?"
 has "the surplus is named" "image name lines" "$TMP/surplus.err"
@@ -241,12 +242,12 @@ has "the surplus is named" "image name lines" "$TMP/surplus.err"
 sed '/_1=/d' "$TMP/surplus.shell" > "$TMP/gap.shell.tmp"
 sed 's/_1=/_2=/' "$TMP/surplus.shell" | grep '_2=' >> "$TMP/gap.shell.tmp" || true
 mv "$TMP/gap.shell.tmp" "$TMP/gap.shell"
-( . "$DIR/fus-bundle-lib.sh" && fus_identity_from_shell "$TMP/gap.shell" ) \
+( . "$TOOLS/fus-bundle-lib.sh" && fus_identity_from_shell "$TMP/gap.shell" ) \
     > /dev/null 2> "$TMP/gap.err"
 check "a gapped surplus entry -> 8" 8 "$?"
 # A stale triple-form caller (an older tool next to a newer library in a
 # mixed copy) must fail loudly, not silently skip the trailing tool.
-( . "$DIR/fus-bundle-lib.sh" && fus_tools_report rauc FUS_RAUC rauc mksquashfs FUS_MKSQUASHFS squashfs-tools ) \
+( . "$TOOLS/fus-bundle-lib.sh" && fus_tools_report rauc FUS_RAUC rauc mksquashfs FUS_MKSQUASHFS squashfs-tools ) \
     > /dev/null 2> "$TMP/arity.err"
 check "a triple-form report call -> 2" 2 "$?"
 
@@ -264,10 +265,10 @@ has "the field is named with its index" "RAUC_IMAGE_HOOKS_1" "$TMP/twoh.err"
 
 echo "# --- standalone: the tool set works copied away from the layer ---"
 mkdir -p "$TMP/standalone"
-cp "$DIR/fus-bundle-lib.sh" "$DIR/fus-verify-bundle.sh" "$TMP/standalone/"
+cp "$TOOLS/fus-bundle-lib.sh" "$TOOLS/fus-verify-bundle.sh" "$TMP/standalone/"
 rc_is "copied set verifies -> 0" 0 env PATH="$SPATH" "$TMP/standalone/fus-verify-bundle.sh" --keyring "$KEYRING" "$BUNDLE"
 mkdir -p "$TMP/alone"
-cp "$DIR/fus-verify-bundle.sh" "$TMP/alone/"
+cp "$TOOLS/fus-verify-bundle.sh" "$TMP/alone/"
 rc_is "verify without its library -> 3" 3 env PATH="$SPATH" "$TMP/alone/fus-verify-bundle.sh" --keyring "$KEYRING" "$BUNDLE"
 
 echo "---"

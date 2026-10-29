@@ -10,6 +10,7 @@
 set -u
 
 DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+TOOLS="$DIR/../scripts"
 # shellcheck disable=SC1091
 . "$DIR/fus-test-lib.sh"
 fus_test_init
@@ -17,8 +18,8 @@ fail=0
 # an exported app signing pair would change what the default cases measure
 unset FUS_APP_CONTAINER_SIGN_CERT FUS_APP_CONTAINER_SIGN_KEY
 
-MK="$DIR/fus-mk-app-bundle.sh"
-FWMK="$DIR/fus-mk-fw-bundle.sh"
+MK="$TOOLS/fus-mk-app-bundle.sh"
+FWMK="$TOOLS/fus-mk-fw-bundle.sh"
 
 KEYRING="$TMP/ca.pem";  printf 'stub keyring\n' > "$KEYRING"
 CERT="$TMP/sign.cert";  printf 'stub cert\n' > "$CERT"
@@ -330,17 +331,17 @@ lacks "fw [hooks]: still NO bundle hook line" "hooks=" "$TMP/fwdry.hooks"
 has "fw manifest keeps its image hook" "hooks=post-install" "$TMP/fwdry.out"
 # And the same at the source: the library function itself, called the way the
 # fw door calls it, must not grow a line.
-( . "$DIR/fus-bundle-lib.sh" && fus_manifest_begin c v d b verity install-check ) \
+( . "$TOOLS/fus-bundle-lib.sh" && fus_manifest_begin c v d b verity install-check ) \
     > "$TMP/mb6.out" 2>&1
 sed -n '/^\[hooks\]/,$p' "$TMP/mb6.out" > "$TMP/mb6.hooks"
 check "fus_manifest_begin with six arguments: the section is two lines" 2 \
     "$(grep -c . "$TMP/mb6.hooks")"
 lacks "six arguments write no bundle hook verb" "hooks=" "$TMP/mb6.hooks"
-( . "$DIR/fus-bundle-lib.sh" && fus_manifest_begin c v d b verity install-check '' ) \
+( . "$TOOLS/fus-bundle-lib.sh" && fus_manifest_begin c v d b verity install-check '' ) \
     > "$TMP/mb7.out" 2>&1
 sed -n '/^\[hooks\]/,$p' "$TMP/mb7.out" > "$TMP/mb7.hooks"
 lacks "an empty seventh argument writes no bundle hook verb" "hooks=" "$TMP/mb7.hooks"
-( . "$DIR/fus-bundle-lib.sh" && fus_manifest_begin c v d b verity install-check install-check ) \
+( . "$TOOLS/fus-bundle-lib.sh" && fus_manifest_begin c v d b verity install-check install-check ) \
     > "$TMP/mb7b.out" 2>&1
 has "a filled seventh argument writes the verb" "hooks=install-check" "$TMP/mb7b.out"
 
@@ -604,16 +605,16 @@ check "first artifact untouched" yes \
 
 echo "# --- standalone: the tool set works copied away from the layer ---"
 mkdir -p "$TMP/standalone" "$TMP/out-s"
-cp "$DIR/fus-bundle-lib.sh" "$DIR/fus-verify-bundle.sh" "$DIR/fus-mk-app-bundle.sh" \
+cp "$TOOLS/fus-bundle-lib.sh" "$TOOLS/fus-verify-bundle.sh" "$TOOLS/fus-mk-app-bundle.sh" \
     "$TMP/standalone/"
-cp -L "$DIR/install-check" "$TMP/standalone/install-check"
+cp -L "$TOOLS/install-check" "$TMP/standalone/install-check"
 rc_is "copied set builds -> 0" 0 env PATH="$SPATH" $APPSTUB \
     "$TMP/standalone/fus-mk-app-bundle.sh" \
     --version 20260902 --out "$TMP/out-s" --app-dir "$APPTREE" \
     --app-binaries fus-demo-app --app-id fus-demo-app \
     --cert "$CERT" --key "$KEY" --keyring "$KEYRING" --build-stamp "$STAMP"
 mkdir -p "$TMP/alone" "$TMP/out-a"
-cp "$DIR/fus-mk-app-bundle.sh" "$DIR/fus-bundle-lib.sh" "$TMP/alone/"
+cp "$TOOLS/fus-mk-app-bundle.sh" "$TOOLS/fus-bundle-lib.sh" "$TMP/alone/"
 rc_is "mk without the verify companion -> 3" 3 env PATH="$SPATH" \
     "$TMP/alone/fus-mk-app-bundle.sh" \
     --version 20260902 --out "$TMP/out-a" --app-dir "$APPTREE" \

@@ -27,26 +27,27 @@
 set -u
 
 DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+TOOLS="$DIR/../scripts"
 # shellcheck disable=SC1091
 . "$DIR/fus-test-lib.sh"
 fus_test_init
 fail=0
 
-SDK="$DIR/../meta-fus-sdk"
-[ -d "$SDK" ] || skip "layer not present (no meta-fus-sdk beside the tool set) -- nothing to compare against"
+LAYER="$DIR/.."
+[ -f "$LAYER/conf/layer.conf" ] || skip "layer not present (no conf/layer.conf above the test set) -- nothing to compare against"
 
-BUNDLES="$SDK/recipes-core/bundles"
-FEATURES="$SDK/conf/distro/include/fus-update-features.inc"
-LAYOUT="$SDK/conf/include/fus-update-layout.inc"
+BUNDLES="$LAYER/recipes-core/bundles"
+FEATURES="$LAYER/conf/distro/include/fus-update-features.inc"
+LAYOUT="$LAYER/conf/include/fus-update-layout.inc"
 COMMON="$BUNDLES/fus-bundle-common.inc"
 APPSLOT="$BUNDLES/fus-app-slot.inc"
 APPBUNDLE="$BUNDLES/fus-app-bundle.bb"
 FWBUNDLE="$BUNDLES/fus-fw-bundle.bb"
 HOOK="$BUNDLES/files/install-check"
-UPDCLASS="$SDK/classes-recipe/fus-update.bbclass"
-APPCLASS="$SDK/classes-recipe/fus-app-container.bbclass"
-SELFCHECK="$SDK/classes-recipe/fus-selfcheck.bbclass"
-SYSCONF="$SDK/recipes-core/rauc/files/system.conf.in"
+UPDCLASS="$LAYER/classes-recipe/fus-update.bbclass"
+APPCLASS="$LAYER/classes-recipe/fus-app-container.bbclass"
+SELFCHECK="$LAYER/classes-recipe/fus-selfcheck.bbclass"
+SYSCONF="$LAYER/recipes-core/rauc/files/system.conf.in"
 
 # --- reading the two sides -------------------------------------------------
 
@@ -57,7 +58,7 @@ lib_default() { # lib_default <NAME> -> the DEFAULT, never an inherited override
     env -i PATH="$PATH" sh -c '
         . "$1" || exit 1
         eval "printf %s\\\\n \"\${$2}\""
-    ' sh "$DIR/fus-bundle-lib.sh" "$1"
+    ' sh "$TOOLS/fus-bundle-lib.sh" "$1"
 }
 
 # Every extractor prints either the value or !!<reason>; `pair` turns the
@@ -193,9 +194,9 @@ case "$HOOK_FILE" in
     # entry) and the default the tool looks for beside itself.
     for _t in fus-mk-fw-bundle.sh fus-mk-app-bundle.sh; do
         has "$_t stages the hook under the layer's name" \
-            "\$content/$HOOK_FILE" "$DIR/$_t"
+            "\$content/$HOOK_FILE" "$TOOLS/$_t"
         has "$_t defaults to the layer's hook name beside itself" \
-            "\$SCRIPT_DIR/$HOOK_FILE" "$DIR/$_t"
+            "\$SCRIPT_DIR/$HOOK_FILE" "$TOOLS/$_t"
     done
     ;;
 esac
@@ -252,7 +253,7 @@ done
 # payloads the build rejects, so the COUNT is part of the comparison.
 LAYER_FN="$TMP/selfcheck.fn"; TOOL_FN="$TMP/contract.fn"
 LC_ALL=C sed -n '/^fus_selfcheck_app_payload() {/,/^}/p' "$SELFCHECK" > "$LAYER_FN"
-LC_ALL=C sed -n '/^app_payload_contract() {/,/^}/p' "$DIR/fus-mk-app-bundle.sh" > "$TOOL_FN"
+LC_ALL=C sed -n '/^app_payload_contract() {/,/^}/p' "$TOOLS/fus-mk-app-bundle.sh" > "$TOOL_FN"
 check "the layer's app selfcheck is still findable" 1 \
     "$([ -s "$LAYER_FN" ] && echo 1 || echo 0)"
 check "the tool's app contract is still findable" 1 \
@@ -296,7 +297,7 @@ pair "app compatible suffix (producer side, fus-app-bundle.bb)" \
 # the raw token would travel to the device inside the hook.
 has "the hook token the layer substitutes"  '@@FUS_APP_IMG_DIR@@' "$COMMON"
 has "the hook token the hook itself carries" '@@FUS_APP_IMG_DIR@@' "$HOOK"
-has "the hook token the tool substitutes"    '@@FUS_APP_IMG_DIR@@' "$DIR/fus-bundle-lib.sh"
+has "the hook token the tool substitutes"    '@@FUS_APP_IMG_DIR@@' "$TOOLS/fus-bundle-lib.sh"
 
 pair "app image directory (fus-update-layout.inc)" \
     "$(bb_resolve "$LAYOUT" "$(bb_plain "$LAYOUT" FUS_UPDATE_APP_IMG_DIR)")" \
@@ -307,7 +308,7 @@ pair "app image directory (fus-update-layout.inc)" \
 # mandatory self-verification would become ceremony with nothing turning red.
 for _rule in 'check-purpose=codesign' 'use-bundle-signing-time=true'; do
     has "device system.conf still sets $_rule" "$_rule" "$SYSCONF"
-    has "the generated verify conf sets $_rule" "$_rule" "$DIR/fus-bundle-lib.sh"
+    has "the generated verify conf sets $_rule" "$_rule" "$TOOLS/fus-bundle-lib.sh"
 done
 has "device system.conf still accepts the bundle format" \
     "bundle-formats=$(lib_default FUS_BUNDLE_FORMAT)" "$SYSCONF"

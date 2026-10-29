@@ -9,12 +9,13 @@
 set -u
 
 DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+TOOLS="$DIR/../scripts"
 # shellcheck disable=SC1091
 . "$DIR/fus-test-lib.sh"
 fus_test_init
 fail=0
 
-MK="$DIR/fus-mk-fw-bundle.sh"
+MK="$TOOLS/fus-mk-fw-bundle.sh"
 
 KEYRING="$TMP/ca.pem";  printf 'stub keyring\n' > "$KEYRING"
 CERT="$TMP/sign.cert";  printf 'stub cert\n' > "$CERT"
@@ -132,13 +133,13 @@ rc_is "unusable hook outranks the slot guard -> 5" 5 env FUS_SIZE_ROOT_MIB=0 \
 # ten. A guard that does not dereference would compare the wrong number.
 printf '0123456789' > "$TMP/sizelink-f"
 ln -s sizelink-f "$TMP/sizelink"
-( . "$DIR/fus-bundle-lib.sh" && fus_check_slot_fit "$TMP/sizelink" 0 )
+( . "$TOOLS/fus-bundle-lib.sh" && fus_check_slot_fit "$TMP/sizelink" 0 )
 check "the slot guard dereferences symlinks" 6 "$?"
 # A stat failure on a file the directory door just packed is the packer's
 # fault, not a usage error: the call site passes 7, and the guard's default
 # (2, for the image door, where the source was already validated readable)
 # must not silently override it.
-( . "$DIR/fus-bundle-lib.sh" && fus_check_slot_fit "$TMP/no-such-payload" 1 7 )
+( . "$TOOLS/fus-bundle-lib.sh" && fus_check_slot_fit "$TMP/no-such-payload" 1 7 )
 check "an unstattable directory-door payload -> 7, not the usage default" 7 "$?"
 
 echo "# --- floor (10) ---"
@@ -465,8 +466,8 @@ rc_is "verify child usage error -> 2, not 8" 2 env TMPDIR="$TMP/gone-tmp" "$MKOK
 check "no fragment after the passthrough" "" "$(ls -A "$TMP/out-p1")"
 # A verify companion that cannot run its check (exit 3) keeps its class.
 mkdir -p "$TMP/alone3" "$TMP/out-p3"
-cp "$DIR/fus-mk-fw-bundle.sh" "$DIR/fus-bundle-lib.sh" "$TMP/alone3/"
-cp -L "$DIR/install-check" "$TMP/alone3/install-check"
+cp "$TOOLS/fus-mk-fw-bundle.sh" "$TOOLS/fus-bundle-lib.sh" "$TMP/alone3/"
+cp -L "$TOOLS/install-check" "$TMP/alone3/install-check"
 printf '#!/bin/sh\nexit 3\n' > "$TMP/alone3/fus-verify-bundle.sh"
 chmod +x "$TMP/alone3/fus-verify-bundle.sh"
 rc_is "verify child tool error -> 3, not 8" 3 env PATH="$SPATH" "$TMP/alone3/fus-mk-fw-bundle.sh" \
@@ -475,9 +476,9 @@ rc_is "verify child tool error -> 3, not 8" 3 env PATH="$SPATH" "$TMP/alone3/fus
 # A companion that lost its exec bit in a copy must be a named tool error
 # (3) at preflight -- never a raw 126 escaping the documented code table.
 mkdir -p "$TMP/alone4" "$TMP/out-p4"
-cp "$DIR/fus-mk-fw-bundle.sh" "$DIR/fus-bundle-lib.sh" "$TMP/alone4/"
-cp -L "$DIR/install-check" "$TMP/alone4/install-check"
-cp "$DIR/fus-verify-bundle.sh" "$TMP/alone4/fus-verify-bundle.sh"
+cp "$TOOLS/fus-mk-fw-bundle.sh" "$TOOLS/fus-bundle-lib.sh" "$TMP/alone4/"
+cp -L "$TOOLS/install-check" "$TMP/alone4/install-check"
+cp "$TOOLS/fus-verify-bundle.sh" "$TMP/alone4/fus-verify-bundle.sh"
 chmod -x "$TMP/alone4/fus-verify-bundle.sh"
 rc_is "verify companion without exec bit -> 3" 3 env PATH="$SPATH" "$TMP/alone4/fus-mk-fw-bundle.sh" \
     --version 20260902 --out "$TMP/out-p4" --rootfs-image "$PAYLOAD" \
@@ -515,13 +516,13 @@ rc_is "payload named like a reserved entry -> 2" 2 "$MKOK" "$TMP/out-u" --rootfs
 
 echo "# --- standalone: the tool set works copied away from the layer ---"
 mkdir -p "$TMP/standalone" "$TMP/out-s"
-cp "$DIR/fus-bundle-lib.sh" "$DIR/fus-verify-bundle.sh" "$DIR/fus-mk-fw-bundle.sh" "$TMP/standalone/"
-cp -L "$DIR/install-check" "$TMP/standalone/install-check"
+cp "$TOOLS/fus-bundle-lib.sh" "$TOOLS/fus-verify-bundle.sh" "$TOOLS/fus-mk-fw-bundle.sh" "$TMP/standalone/"
+cp -L "$TOOLS/install-check" "$TMP/standalone/install-check"
 rc_is "copied set builds -> 0" 0 env PATH="$SPATH" "$TMP/standalone/fus-mk-fw-bundle.sh" \
     --version 20260902 --out "$TMP/out-s" --rootfs-image "$PAYLOAD" \
     --cert "$CERT" --key "$KEY" --keyring "$KEYRING" --build-stamp "$STAMP"
 mkdir -p "$TMP/alone" "$TMP/out-a"
-cp "$DIR/fus-mk-fw-bundle.sh" "$DIR/fus-bundle-lib.sh" "$TMP/alone/"
+cp "$TOOLS/fus-mk-fw-bundle.sh" "$TOOLS/fus-bundle-lib.sh" "$TMP/alone/"
 rc_is "mk without the verify companion -> 3" 3 env PATH="$SPATH" "$TMP/alone/fus-mk-fw-bundle.sh" \
     --version 20260902 --out "$TMP/out-a" --rootfs-image "$PAYLOAD" \
     --cert "$CERT" --key "$KEY" --keyring "$KEYRING" --build-stamp "$STAMP"

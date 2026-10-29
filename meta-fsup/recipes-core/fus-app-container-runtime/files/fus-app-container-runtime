@@ -72,7 +72,7 @@
 # on disk, and without the slot the next update would inherit it.
 set -u
 
-# Defaults are sed-templated at build time from meta-fus-sdk/conf/include/
+# Defaults are sed-templated at build time from meta-fsup/conf/include/
 # fus-update-layout.inc's FUS_UPDATE_APP_* values (see fus-app-container-
 # runtime.bb do_install) — changing the layout include is enough, no matching
 # edit needed here. The FUS_APP_* env vars remain a runtime override for test
