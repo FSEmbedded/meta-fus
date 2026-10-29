@@ -5,13 +5,14 @@
 # this file) turn it off.
 #
 # a build on a foreign distro (the qemuarm64 oeqa multiconfig, for one) does not
-# get it that way and must require this file itself.
+# get it that way and must require this file itself, with systemd as the init
+# manager.
 
 # partition-identity contract, pulled in here so it is globally parsed and
 # visible to the non-image recipes that template against it.
 require conf/include/fus-update-layout.inc
 
-DISTRO_FEATURES:append = " overlayfs systemd rauc fus-update-ab fus-update"
+DISTRO_FEATURES:append = " overlayfs rauc fus-update-ab fus-update"
 
 # A/B is in effect where the distro wants it and the machine can do it
 # (fus-update-ab in COMBINED_FEATURES; the machine side comes from
@@ -26,10 +27,6 @@ DISTROOVERRIDES:append = "${@'' if bb.utils.contains('COMBINED_FEATURES', 'fus-u
 # same machine-arch-only rule. Computed from the features, not from the
 # override above, so neither override depends on the other.
 DISTROOVERRIDES:append = "${@'' if bb.utils.filter('COMBINED_FEATURES', 'fus-update-ab', d) and bb.utils.filter('DISTRO_FEATURES', 'fus-update', d) else ':fus-no-update'}"
-
-# switch init manager to systemd; overlayfs.bbclass requires systemd.
-VIRTUAL-RUNTIME_init_manager ?= "systemd"
-DISTRO_FEATURES_BACKFILL_CONSIDERED += "sysvinit"
 
 # RAUC bundle compatible string — the device identity. defined here
 # (globally parsed) so it is identical between the device's system.conf

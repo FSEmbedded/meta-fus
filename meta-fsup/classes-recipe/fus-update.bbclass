@@ -221,6 +221,7 @@ python __anonymous() {
         bb.fatal(
             "fus-update.bbclass: DISTRO_FEATURES missing %s. they come with "
             "the fus distro family; on a foreign DISTRO add:\n"
+            "  INIT_MANAGER = \"systemd\"\n"
             "  require conf/distro/include/fus-update-features.inc"
             % " ".join(missing_distro)
         )

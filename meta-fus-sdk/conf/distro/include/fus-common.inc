@@ -75,10 +75,21 @@ CYCLONEDX_EXTRA_RUNTIME_RECIPES += " u-boot-fus"
 # keep the export next to the image it describes: per machine and per image.
 CYCLONEDX_EXPORT_DIR = "${DEPLOY_DIR_IMAGE}/cyclonedx-export/${IMAGE_BASENAME}"
 
+# switch init manager to systemd; overlayfs.bbclass requires systemd.
+DISTRO_FEATURES:append = " systemd"
+VIRTUAL-RUNTIME_init_manager ?= "systemd"
+DISTRO_FEATURES_BACKFILL_CONSIDERED += "sysvinit"
+
 # Policy: the A/B update channel, which makes security updates deliverable
-# over the support period. On by default; FUS_UPDATE_AB and FUS_UPDATE turn
-# it off. `require` so a wrong path fails the parse.
-require conf/distro/include/fus-update-features.inc
+# over the support period. It comes with the update layer and is on by
+# default; FUS_UPDATE_AB and FUS_UPDATE turn it off. Without the layer only
+# FUS_UPDATE_AB = "0" parses, so a missing layer never yields an image without
+# updates by accident. `require` so a wrong path fails the parse.
+require ${@'conf/distro/include/fus-update-features.inc' \
+    if 'fsup-release' in d.getVar('BBFILE_COLLECTIONS').split() \
+    else '' if not bb.utils.to_boolean(d.getVar('FUS_UPDATE_AB'), True) \
+        and not bb.utils.to_boolean(d.getVar('FUS_UPDATE'), False) \
+    else bb.fatal('the update layer meta-fsup is not in the build: add it to conf/bblayers.conf (tools/fus-setup-release.sh does), or set FUS_UPDATE_AB = "0" (and no FUS_UPDATE = "1") in local.conf for a build without updates')}
 
 # If image is activated, we need to install the package containing the signed
 # Kernel and devicetrees

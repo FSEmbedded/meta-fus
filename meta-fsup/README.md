@@ -36,6 +36,14 @@ Build switches, set in `local.conf`:
 Without this layer the F&S distributions build only with
 `FUS_UPDATE_AB = "0"`; any other setting stops the parse with a message.
 
+## Host tools and tests
+
+`scripts/` holds the tools that build and check bundles without BitBake
+(`fus-mk-fw-bundle.sh`, `fus-mk-app-bundle.sh`, `fus-verify-bundle.sh`) and
+`fus-update-gen-certs.sh` for the signing material. `tests/` holds their
+tests and the contract tests of the layer's shell code; each suite runs on
+its own, without a build directory.
+
 ## Unsupported combinations
 
 Other distributions, `poky` included: the bbappends here (os-release, rauc,

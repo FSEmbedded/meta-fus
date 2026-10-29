@@ -83,9 +83,10 @@ CORE_IMAGE_EXTRA_INSTALL:append:imx-nxp-bsp = " \
 IMAGE_INSTALL:append = " systemd-analyze"
 
 # the app-delivery mechanism with the example application, and the
-# auto-update client.
+# auto-update client. the update clients need the update framework on top of
+# A/B, so both features gate them.
 inherit ${@bb.utils.contains('COMBINED_FEATURES', 'fus-update-ab', 'fus-app', '', d)}
-IMAGE_INSTALL:append = " rauc-hawkbit-updater"
+IMAGE_INSTALL:append = " ${@'rauc-hawkbit-updater' if bb.utils.filter('COMBINED_FEATURES', 'fus-update-ab', d) and bb.utils.filter('DISTRO_FEATURES', 'fus-update', d) else ''}"
 
 # the removable-medium door. gated on the door this image is built with: the
 # package drives the updater CLI, and its recipe skips itself where that door
@@ -93,12 +94,10 @@ IMAGE_INSTALL:append = " rauc-hawkbit-updater"
 # a missing package instead of leaving the feature out. kept per-image rather
 # than in the update base: an image carrying it installs a signed bundle from a
 # labelled medium with nobody logged in.
-IMAGE_INSTALL:append = "${@bb.utils.contains('FUS_UPDATE_INSTALL_DOOR', 'fsupdater', ' fus-usb-update', '', d)}"
+IMAGE_INSTALL:append = " ${@'fus-usb-update' if bb.utils.filter('COMBINED_FEATURES', 'fus-update-ab', d) and bb.utils.filter('DISTRO_FEATURES', 'fus-update', d) and bb.utils.filter('FUS_UPDATE_INSTALL_DOOR', 'fsupdater', d) else ''}"
 
-# Without A/B the rootfs is writable, so a package manager works. Without the
-# update framework the update clients have nothing to drive.
-IMAGE_FEATURES:append:fus-no-ab = " package-management"
-IMAGE_INSTALL:remove:fus-no-update = "rauc-hawkbit-updater fus-usb-update"
+# Without A/B the rootfs is writable, so a package manager works.
+IMAGE_FEATURES:append = " ${@bb.utils.contains('COMBINED_FEATURES', 'fus-update-ab', '', 'package-management', d)}"
 
 set_fus_release_version() {
 
