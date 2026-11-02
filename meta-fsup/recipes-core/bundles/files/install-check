@@ -11,8 +11,21 @@
 # physical flash (drop_caches only drops the kernel page cache). requires
 # raw slots whose on-flash bytes equal the bundle image — the F&S A/B
 # layout writes every RAUC-written slot as a raw image. pure POSIX/busybox.
+#
+# env-check <file> is not a RAUC stage: the bootloader bundle recipe runs it on
+# the optional environment block at build time, with the same rules the
+# install applies.
 
 set -u
+
+# Byte semantics for ${#var}, character classes and ranges.
+LC_ALL=C
+export LC_ALL
+
+# Optional environment block of the bootloader bundle, next to the manifest.
+ENV_BLOCK=fus-bootloader-env.txt
+FW_ENV_CONFIG=/etc/fw_env.config
+SYS_BLOCK=/sys/block
 
 # sha256 of the first $2 bytes of device/file $1. 4 KiB blocks plus a
 # byte-wise remainder, so the read is byte-exact for any size without dd
@@ -69,6 +82,187 @@ locate_bundle_image() { # locate_bundle_image <glob-fallback:0|1>
     [ -n "$img" ] && [ -L "$img" ] && img=""
 }
 
+# Names an environment block must neither set nor delete: every variable whose
+# wrong value breaks both slots alike, so A/B cannot recover from it, the device
+# identity, the serial console the recovery path needs and the marker this hook
+# owns. U-Boot's write-once flags do not guard values written from Linux.
+is_env_denied() { # is_env_denied <name>
+    case "$1" in
+    BOOT_ORDER | BOOT_ORDER_OLD | BOOT_A_LEFT | BOOT_B_LEFT) return 0 ;;
+    update | update_reboot_state | rauc_cmd | application | boot_failed) return 0 ;;
+    use_ab | failed_update_reset) return 0 ;;
+    preboot | bootcmd | bootdelay | select_boot_mode | selector) return 0 ;;
+    set_bootargs | set_rootfs | set_bootfdt | init | kernel | fdt | rootfs) return 0 ;;
+    rootfstype | bootdir | bootfile | bootfdt | fdtfile | platform) return 0 ;;
+    mmcdev | usdhcdev | mtdparts | bd_kernel | bd_fdt | bd_rootfs) return 0 ;;
+    boot_targets | sec_boot | loadaddr | fdtaddr | fdt_high | initrd_high) return 0 ;;
+    stdin | stdout | stderr | ethaddr | usbethaddr | eth[0-9]*addr) return 0 ;;
+    bootcmd_* | bsp_bootcmd* | scan_dev_for_* | fus_env_block*) return 0 ;;
+    initrd_addr | installcheck | updatecheck | recovercheck | updatedev | mtdids) return 0 ;;
+    console | baudrate | sercon | serial# | .*) return 0 ;;
+    esac
+    return 1
+}
+
+# Format and denylist check of an environment block; prints why it is rejected.
+# Only lines that fw_setenv -s applies the way U-Boot later imports them pass:
+# libubootenv reads 1023-byte chunks, skips a line without '=' silently, splits
+# at the first '=' and deletes on an empty value; U-Boot strips '\' on import.
+check_env_block() { # check_env_block <file>
+    _ceb_f=$1
+    if [ ! -f "$_ceb_f" ] || [ -L "$_ceb_f" ]; then
+        echo "'$_ceb_f' is not a regular file"
+        return 1
+    fi
+    # read would drop a NUL unseen; libubootenv strips a trailing CR, U-Boot not.
+    if [ "$(tr -d '\000\r' <"$_ceb_f" | wc -c)" -ne "$(wc -c <"$_ceb_f")" ]; then
+        echo "contains a NUL or CR byte"
+        return 1
+    fi
+    if [ -n "$(tail -c 1 "$_ceb_f")" ]; then
+        echo "last line does not end with a line feed"
+        return 1
+    fi
+    _ceb_seen=" "
+    _ceb_nr=0
+    while IFS= read -r _ceb_line; do
+        _ceb_nr=$((_ceb_nr + 1))
+        # also for comments: the rest of a longer line is a line of its own
+        if [ "${#_ceb_line}" -gt 1022 ]; then
+            echo "line $_ceb_nr: longer than 1022 bytes"
+            return 1
+        fi
+        case "$_ceb_line" in
+        '' | '#'*) continue ;;
+        esac
+        _ceb_name=${_ceb_line%%=*}
+        _ceb_why=""
+        if [ "$_ceb_name" = "$_ceb_line" ]; then
+            _ceb_why="no '='"
+        else
+            # the first failing rule is reported
+            case "$_ceb_name" in
+            '' | *[!A-Za-z0-9_-]*) _ceb_why="name '$_ceb_name' is empty or not [A-Za-z0-9_-]" ;;
+            esac
+            case "${_ceb_line#*=}" in
+            *'\'*) [ -n "$_ceb_why" ] || _ceb_why="backslash in the value" ;;
+            esac
+            case "$_ceb_seen" in
+            *" $_ceb_name "*) [ -n "$_ceb_why" ] || _ceb_why="'$_ceb_name' given twice" ;;
+            esac
+        fi
+        if [ -z "$_ceb_why" ] && is_env_denied "$_ceb_name"; then
+            _ceb_why="'$_ceb_name' is reserved"
+        fi
+        if [ -n "$_ceb_why" ]; then
+            echo "line $_ceb_nr: $_ceb_why"
+            return 1
+        fi
+        _ceb_seen="$_ceb_seen$_ceb_name "
+    done <"$_ceb_f"
+    if [ "$_ceb_seen" = " " ]; then
+        echo "carries no variable"
+        return 1
+    fi
+}
+
+# Everything that can stop the block is checked before U-Boot is written, so a
+# rejection here leaves the device as it was. Uses fail and tmp of install_bootloader.
+precheck_env_block() { # precheck_env_block <file>
+    why=$(check_env_block "$1") || fail "environment block rejected: $why"
+
+    # On an invalid environment both tools fall back to the default one with rc 0
+    # and a warning; fw_setenv would then store that default along with the block.
+    if ! fw_printenv >"$tmp/env.cur" 2>"$tmp/env.err" || [ -s "$tmp/env.err" ]; then
+        fail "environment does not read back cleanly: $(head -n1 "$tmp/env.err")"
+    fi
+
+    awk '$1 !~ /^#/ && NF >= 3 { print $1, $2, $3 }' "$FW_ENV_CONFIG" >"$tmp/env.devs" 2>/dev/null
+    [ -s "$tmp/env.devs" ] || fail "no environment device in $FW_ENV_CONFIG"
+    while read -r dev off size; do
+        # .flags can make libubootenv refuse single lines, which fw_setenv -s drops
+        # without an error. libubootenv keeps .flags out of its variable list, so
+        # the raw copies are searched; a value that merely contains it refuses too.
+        [ $((off % 512)) -eq 0 ] && [ $((size % 512)) -eq 0 ] ||
+            fail "environment at $off+$size of $dev is not 512-byte aligned"
+        dd if="$dev" bs=512 skip=$((off / 512)) count=$((size / 512)) 2>/dev/null >"$tmp/env.raw" ||
+            fail "cannot read the environment copy on $dev"
+        [ "$(wc -c <"$tmp/env.raw")" -eq $((size)) ] ||
+            fail "short read of the environment copy on $dev"
+        if tr '\000' '\n' <"$tmp/env.raw" | grep -q '\.flags='; then
+            fail "environment on $dev carries .flags; a partial apply could not be told apart"
+        fi
+        # fsimage restores force_ro only to what it found, and the setup service
+        # unlocks without checking; a locked copy would fail only after U-Boot is new.
+        case "${dev##*/}" in
+        mmcblk*boot*)
+            [ "$(cat "$SYS_BLOCK/${dev##*/}/force_ro" 2>/dev/null)" = 0 ] ||
+                fail "$dev is read-only (force_ro)"
+            ;;
+        esac
+    done <"$tmp/env.devs"
+
+    # U-Boot adds its own variables on every boot and does not check its saveenv;
+    # an environment that no longer fits stops the boot counters, so the block
+    # must leave room. 5 bytes header (CRC + redundancy flag), 1024 reserve.
+    used=$(wc -c <"$tmp/env.cur")
+    while IFS= read -r line; do
+        case "$line" in
+        '' | '#'*) continue ;;
+        esac
+        name=${line%%=*}
+        value=${line#*=}
+        used=$((used - $(grep "^$name=" "$tmp/env.cur" | wc -c)))
+        [ -z "$value" ] || used=$((used + ${#line} + 1))
+    done <"$1"
+    # the marker line: fus_env_block=, 64 hex digits, line feed.
+    used=$((used - $(grep '^fus_env_block=' "$tmp/env.cur" | wc -c) + 79))
+    # the smallest copy decides
+    size=""
+    while read -r _ _ s; do
+        [ -n "$size" ] && [ $((s)) -ge $((size)) ] || size=$s
+    done <"$tmp/env.devs"
+    [ "$used" -le $((size - 5 - 1024)) ] ||
+        fail "environment would use $used of $((size)) bytes, more than the size less 1029 reserved"
+}
+
+# Applies the checked block with one store and proves every line against a fresh
+# read before the marker records it. Uses fail, tmp and envsum of install_bootloader.
+apply_env_block() { # apply_env_block <file>
+    notapplied="U-Boot updated, environment block NOT applied; reinstall the same bundle"
+    fw_setenv -s "$1" </dev/null >"$tmp/env.err" 2>&1 ||
+        fail "$notapplied (fw_setenv: $(head -n1 "$tmp/env.err"))"
+    if ! fw_printenv >"$tmp/env.new" 2>"$tmp/env.err" || [ -s "$tmp/env.err" ]; then
+        fail "$notapplied (read-back: $(head -n1 "$tmp/env.err"))"
+    fi
+    set_names=""
+    del_names=""
+    while IFS= read -r line; do
+        case "$line" in
+        '' | '#'*) continue ;;
+        esac
+        name=${line%%=*}
+        if [ -z "${line#*=}" ]; then
+            if grep -q "^$name=" "$tmp/env.new"; then
+                fail "$notapplied ('$name' still set)"
+            fi
+            del_names="$del_names $name"
+        else
+            grep -qxF -e "$line" "$tmp/env.new" || fail "$notapplied ('$name' differs)"
+            set_names="$set_names $name"
+        fi
+    done <"$1"
+
+    fw_setenv fus_env_block "$envsum" </dev/null >"$tmp/env.err" 2>&1 ||
+        fail "$notapplied (marker: $(head -n1 "$tmp/env.err"))"
+    if ! fw_printenv >"$tmp/env.new" 2>"$tmp/env.err" || [ -s "$tmp/env.err" ] ||
+        ! grep -qx "fus_env_block=$envsum" "$tmp/env.new"; then
+        fail "$notapplied (marker does not read back)"
+    fi
+    echo "$tag: environment block $envsum applied," \
+        "set:${set_names:- none}, deleted:${del_names:- none}" >&2
+}
+
 # Bootloader slot: RAUC never writes it (read-only sysfs device). fsimage writes
 # both copies, the booted one last; save exits 0 even when a copy failed, so the
 # success line in the pinned loader tree's wording is required too.
@@ -94,6 +288,17 @@ install_bootloader() { # install_bootloader <image>
     tmp=$(mktemp -d) || fail "mktemp failed"
     trap 'rm -rf "$tmp"' EXIT
 
+    # The block is checked in full first and written only after U-Boot read back:
+    # a failure before leaves both as they were, one after leaves the old
+    # environment and a new U-Boot, as every U-Boot update did so far.
+    envf="${RAUC_BUNDLE_MOUNT_POINT:-}/$ENV_BLOCK"
+    if [ -e "$envf" ] || [ -L "$envf" ]; then
+        precheck_env_block "$envf"
+        envsum=$(sha256sum "$envf" | awk '{ print $1 }')
+    else
+        envf=""
+    fi
+
     echo "$tag: boot_copy=$(cat /sys/bdinfo/boot_copy 2>/dev/null) before save of $1" >&2
     fsimage save "$1" </dev/null >"$tmp/save.log" 2>&1
     rc=$?
@@ -113,6 +318,7 @@ install_bootloader() { # install_bootloader <image>
     # load rewrites the 64-byte header, so compare the payload after it.
     [ "$(tail -c +65 "$1" | sha256sum)" = "$(tail -c +65 "$tmp/u.fs" | sha256sum)" ] || \
         fail "READ-BACK MISMATCH: flash payload differs from the bundle image"
+    [ -z "$envf" ] || apply_env_block "$envf"
     echo "$tag: OK, boot_copy=$(cat /sys/bdinfo/boot_copy 2>/dev/null)" >&2
 }
 
@@ -225,6 +431,12 @@ install-check)
     fi
     echo "install-check: compatible '${RAUC_MF_COMPATIBLE:-}' rejected (expected '${RAUC_SYSTEM_COMPATIBLE}-appfs' or '${RAUC_SYSTEM_COMPATIBLE}-bootloader')" >&2
     exit 10
+    ;;
+env-check)
+    if ! why=$(check_env_block "${2:-}"); then
+        echo "env-check: $why" >&2
+        exit 1
+    fi
     ;;
 *)
     # not a stage we handle; succeed so other hook phases are never blocked.

@@ -19,6 +19,23 @@ RAUC_SLOT_bootloader[hooks] = "install"
 RAUC_BUNDLE_COMPATIBLE:append = "-bootloader"
 RAUC_BUNDLE_HOOKS[hooks] = "install-check"
 
+# Optional U-Boot environment block: a file of name=value lines (see the
+# meta-fsup README) that the install hook applies after U-Boot is written and
+# read back. Outside the layer, like the signing material; empty = none.
+FUS_BOOTLOADER_ENV_FILE ?= ""
+RAUC_BUNDLE_EXTRA_FILES += "${@'fus-bootloader-env.txt' if d.getVar('FUS_BOOTLOADER_ENV_FILE') else ''}"
+do_bootloader_env() {
+    rm -f ${WORKDIR}/fus-bootloader-env.txt
+    f="${FUS_BOOTLOADER_ENV_FILE}"
+    [ -n "$f" ] || return 0
+    [ -f "$f" ] || bbfatal "FUS_BOOTLOADER_ENV_FILE '$f' does not exist"
+    cp "$f" ${WORKDIR}/fus-bootloader-env.txt
+    why=$(sh ${WORKDIR}/install-check env-check ${WORKDIR}/fus-bootloader-env.txt 2>&1) ||
+        bbfatal "FUS_BOOTLOADER_ENV_FILE '$f': $why"
+}
+do_bootloader_env[file-checksums] += "${@fus_file_checksums(d, 'FUS_BOOTLOADER_ENV_FILE')}"
+addtask bootloader_env after do_template_install_hook before do_configure
+
 # host-side contract test of the hook's bootloader branch; nothing test-related ships.
 SRC_URI += "file://test-install-check-bootloader.sh"
 do_test_install_hook() {
