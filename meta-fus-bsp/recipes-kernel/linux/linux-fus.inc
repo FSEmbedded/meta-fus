@@ -4,7 +4,9 @@
 LICENSE = "GPL-2.0-only"
 LIC_FILES_CHKSUM = "file://COPYING;md5=6bc538ed5bd9a7fc9398086aedcd7e46"
 
-inherit kernel-yocto kernel
+inherit kernel
+# fus-selfcheck lives in meta-fus-sdk: inherit it only where A/B is in effect.
+inherit_defer ${@bb.utils.contains('COMBINED_FEATURES', 'fus-update-ab', 'fus-selfcheck', '', d)}
 
 SUMMARY = "Linux Kernel for F&S i.MX6/7/8/9-based boards and modules"
 
@@ -14,6 +16,10 @@ COMPATIBLE_MACHINE = "(mx6|mx7|mx8|mx93|mx95)"
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
+inherit image_signing_fus
+SIGNING_TARGET_IMAGE = "${KERNEL_IMAGETYPES} ${KERNEL_DEVICETREE}"
+SIGNING_TARGET_IMAGE_LOCATION = "${B}/to_sign/"
+FUS_SIGNED_IMAGES_INSTALL = "1"
 
 # Use this to build from local source
 #SRC_URI = "git://${DL_DIR}/linux-fus;branch=${SRCBRANCH};protocol=file"
@@ -37,9 +43,49 @@ do_extraunpack () {
 }
 addtask do_extraunpack after do_unpack before do_patch
 
+kernel_do_configure:prepend() {
+
+	if [ -e ${WORKDIR}/custom_defconfig ]; then
+		install -m 0644 ${WORKDIR}/custom_defconfig ${WORKDIR}/defconfig
+	else
+		install -m 0644 ${S}/arch/${ARCH}/configs/${KBUILD_DEFCONFIG} ${WORKDIR}/defconfig
+        if [ "${FS_KERNEL_HARDENING}" = "1" ]; then
+            install -m 0644 ${S}/arch/${ARCH}/configs/fshardening.config  ${WORKDIR}/fshardening.cfg
+        else
+            rm -f ${WORKDIR}/fshardening.cfg
+        fi
+        if [ "${FS_KERNEL_DEBUG}" = "1" ]; then
+            install -m 0644 ${S}/arch/${ARCH}/configs/fsdebug.config  ${WORKDIR}/fsdebug.cfg
+        else
+            rm -f ${WORKDIR}/fsdebug.cfg
+        fi
+	fi
+}
+
 kernel_do_configure:append() {
+
+    cfgs=""
+
+    for file in ${WORKDIR}/*.cfg; do
+        [ -e "$file" ] || continue
+        cfgs="$cfgs $file"
+    done
+
+    ${S}/scripts/kconfig/merge_config.sh \
+        ${B}/.config $cfgs
+
+    oe_runmake olddefconfig
+
 	rm -f ${B}/.scmversion ${S}/.scmversion
 }
+
+# assert the built .config carries the RAUC A/B prerequisites (dm-verity
+# app image, squashfs rootfs, overlayfs /etc) where A/B is in effect; a
+# defconfig drift otherwise only shows up when the device fails to mount.
+FUS_SELFCHECK_KCONFIG = "CONFIG_DM_VERITY CONFIG_SQUASHFS CONFIG_OVERLAY_FS"
+# Verity serves the update framework only.
+FUS_SELFCHECK_KCONFIG:remove:fus-no-update = "CONFIG_DM_VERITY"
+do_configure[postfuncs] += "${@bb.utils.contains('COMBINED_FEATURES', 'fus-update-ab', 'fus_selfcheck_kconfig', '', d)}"
 
 # Rename kernel image to be confirmed with naming convention
 # for iMX8M based boards
@@ -52,18 +98,11 @@ kernel_do_deploy:append:mx8m-nxp-bsp() {
 	cd -
 }
 
-
-# Tell to kernel class that we would like to use our defconfig to configure the kernel.
-# Otherwise, the --allnoconfig would be used per default which leads to mis-configured
-# kernel.
-#
-# This behavior happens when a defconfig is provided, the kernel-yocto configuration
-# uses the filename as a trigger to use a 'allnoconfig' baseline before merging
-# the defconfig into the build.
-#
-# If the defconfig file was created with make_savedefconfig, not all options are
-# specified, and should be restored with their defaults, not set to 'n'.
-# To properly expand a defconfig like this, we need to specify: KCONFIG_MODE="--alldefconfig"
-# in the kernel recipe include.
-KCONFIG_MODE = "--alldefconfig"
+do_sign:prepend() {
+	mkdir -p ${B}/to_sign
+	cp ${B}/arch/${ARCH}/boot/${KERNEL_IMAGETYPES} ${B}/to_sign
+	for dtb in ${KERNEL_DEVICETREE}; do
+		cp ${B}/arch/${ARCH}/boot/dts/${dtb} ${B}/to_sign/
+	done
+}
 

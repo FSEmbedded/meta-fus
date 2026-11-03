@@ -68,9 +68,9 @@ print_usage()
 	echo "              directory already exists else setup-environment"
 	echo "              will be executed instead."
 	echo "  -h          shows this help"
-	echo "  -build-mainline    build the mainline release"
-	echo "  -add-chromium      adds chromium to the image"
-	echo "  -add-spdx [org]    adds SPDX license information to the image"
+	echo "  --build-mainline    build the mainline release"
+	echo "  --add-chromium      adds chromium to the image"
+	echo "  --add-spdx [org]    adds SPDX license information to the image"
 	echo "                     [org] is the name of the organization that"
 	echo "                     is responsible for the image, e.g. F&S Elektronik"
 	echo
@@ -81,7 +81,13 @@ print_usage()
 	echo "In the build directory, you can use bitbake to build."
 	echo
 	echo "Examples:"
-	echo "  bitbake fus-image-std        Build F&S standard image (Weston)"
-	echo "  bitbake fus-image-qt6        Build F&S Qt6 image"
+	echo "  bitbake fusys-image-eval     Build F&S evaluation image (Weston, A/B update)"
+	echo "  bitbake fusys-image-core     Build the minimal hardened production base"
+	echo
+	echo "A/B slots and the update framework are on by default. In"
+	echo "conf/local.conf, FUS_UPDATE_AB = \"0\" turns both off, and"
+	echo "FUS_UPDATE = \"0\" keeps the slots without the update framework."
+	echo "Firmware bundles carry the fusys-image-eval rootfs; for a product,"
+	echo "set FUS_BUNDLE_ROOTFS_IMAGE to its own image."
 	echo
 }

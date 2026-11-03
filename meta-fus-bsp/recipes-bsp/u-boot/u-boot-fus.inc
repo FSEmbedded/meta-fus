@@ -42,6 +42,19 @@ UBOOT_FILE = "${UBOOT_MAKE_TARGET}"
 FIRMWARE_DIR = "board/F+S/NXP-Firmware/${UBOOT_CONFIG_BASENAME}"
 
 inherit deploy
+# fus-selfcheck lives in meta-fus-sdk: inherit it only where A/B is in effect.
+inherit_defer ${@bb.utils.contains('COMBINED_FEATURES', 'fus-update-ab', 'fus-selfcheck', '', d)}
+
+# assert the defconfig can read the zstd squashfs.
+FUS_SELFCHECK_KCONFIG:boot-rootfs = "CONFIG_FS_SQUASHFS CONFIG_ZSTD CONFIG_CMD_FS_GENERIC"
+do_configure[postfuncs] += "${@bb.utils.contains('COMBINED_FEATURES', 'fus-update-ab', bb.utils.contains('FUS_UPDATE_BOOT_MODE', 'rootfs', 'fus_selfcheck_kconfig', '', d), '', d)}"
+
+# The environment location shipped to userspace must match this bootloader.
+do_configure[postfuncs] += "${@bb.utils.contains('COMBINED_FEATURES', 'fus-update-ab', 'fus_selfcheck_fw_env', '', d)}"
+
+inherit image_signing_fus
+SIGNING_TARGET_IMAGE = "${UBOOT_FILE}"
+SIGNING_TARGET_IMAGE_LOCATION = "${B}/${UBOOT_CONFIG}_defconfig/"
 
 do_compile[depends] += " \
 	${@bb.utils.contains_any('UBOOT_MAKE_TARGET', 'uboot.fs uboot-atf.fs', 'imx-atf:do_deploy', '', d)} \

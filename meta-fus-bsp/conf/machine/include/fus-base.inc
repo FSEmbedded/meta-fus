@@ -37,6 +37,6 @@ PREFERRED_PROVIDER_virtual/bootloader:mx8mn-generic-bsp  ??= "u-boot-fus"
 PREFERRED_PROVIDER_virtual/bootloader:mx8mp-generic-bsp  ??= "u-boot-fus"
 PREFERRED_PROVIDER_virtual/bootloader:mx8ulp-generic-bsp  ??= "u-boot-fus"
 
-PREFERRED_PROVIDER_virtual/bootloader:imx93-generic-bsp  ??= "u-boot-fus"
-PREFERRED_PROVIDER_virtual/bootloader:imx95-generic-bsp  ??= "u-boot-fus"
+PREFERRED_PROVIDER_virtual/bootloader:mx93-generic-bsp  ??= "u-boot-fus"
+PREFERRED_PROVIDER_virtual/bootloader:mx95-generic-bsp  ??= "u-boot-fus"
 
