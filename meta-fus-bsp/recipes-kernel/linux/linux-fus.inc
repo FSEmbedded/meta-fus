@@ -45,19 +45,19 @@ addtask do_extraunpack after do_unpack before do_patch
 
 kernel_do_configure:prepend() {
 
-	if [ -e ${WORKDIR}/custom_defconfig ]; then
-		install -m 0644 ${WORKDIR}/custom_defconfig ${WORKDIR}/defconfig
+	if [ -e ${UNPACKDIR}/custom_defconfig ]; then
+		install -m 0644 ${UNPACKDIR}/custom_defconfig ${UNPACKDIR}/defconfig
 	else
-		install -m 0644 ${S}/arch/${ARCH}/configs/${KBUILD_DEFCONFIG} ${WORKDIR}/defconfig
+		install -m 0644 ${S}/arch/${ARCH}/configs/${KBUILD_DEFCONFIG} ${UNPACKDIR}/defconfig
         if [ "${FS_KERNEL_HARDENING}" = "1" ]; then
-            install -m 0644 ${S}/arch/${ARCH}/configs/fshardening.config  ${WORKDIR}/fshardening.cfg
+            install -m 0644 ${S}/arch/${ARCH}/configs/fshardening.config  ${UNPACKDIR}/fshardening.cfg
         else
-            rm -f ${WORKDIR}/fshardening.cfg
+            rm -f ${UNPACKDIR}/fshardening.cfg
         fi
         if [ "${FS_KERNEL_DEBUG}" = "1" ]; then
-            install -m 0644 ${S}/arch/${ARCH}/configs/fsdebug.config  ${WORKDIR}/fsdebug.cfg
+            install -m 0644 ${S}/arch/${ARCH}/configs/fsdebug.config  ${UNPACKDIR}/fsdebug.cfg
         else
-            rm -f ${WORKDIR}/fsdebug.cfg
+            rm -f ${UNPACKDIR}/fsdebug.cfg
         fi
 	fi
 }
@@ -66,7 +66,7 @@ kernel_do_configure:append() {
 
     cfgs=""
 
-    for file in ${WORKDIR}/*.cfg; do
+    for file in ${UNPACKDIR}/*.cfg; do
         [ -e "$file" ] || continue
         cfgs="$cfgs $file"
     done
