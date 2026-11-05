@@ -6,7 +6,5 @@ require u-boot-fus.inc
 LICENSE = "GPL-2.0-or-later"
 LIC_FILES_CHKSUM = "file://Licenses/README;md5=2ca5f2c35c8cc335f0a19756634782f1"
 
-UBOOT_VERSION = "2026.04"
-SRCBRANCH = "uboot-fus-2026.04"
-# v2026.04-fus1.0
-SRCREV = "85fca36cf669f32aa277fd89e6c7e1f4c3635bb4"
+require u-boot-fus-src-2026.04.inc
+
