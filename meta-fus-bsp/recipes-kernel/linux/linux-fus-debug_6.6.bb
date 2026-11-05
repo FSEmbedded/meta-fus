@@ -25,7 +25,7 @@ do_deploy_spdx() {
     local spdx_file="${DEPLOY_DIR_SPDX}/${MACHINE}/recipes/recipe-${PN}.spdx.json"
 
     if [ -f "$spdx_file" ]; then
-        install -d ${DEPLOYDIR}
+        install -d ${DEPLOY_DIR_IMAGE}
         install -m 0644 "$spdx_file" "${DEPLOY_DIR_IMAGE}/recipe-${PN}.spdx.json"
     fi
 }
