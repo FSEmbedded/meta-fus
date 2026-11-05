@@ -5,7 +5,7 @@ DESCRIPTION = "u-boot bootloader for F&S boards and modules"
 require recipes-bsp/u-boot/u-boot.inc
 
 PROVIDES += "u-boot"
-DEPENDS:append = " python3 dtc-native bison-native libarchive-native xxd-native "
+DEPENDS:append = " dtc-native bison-native libarchive-native xxd-native "
 
 do_deploy[depends] += "fs-installscript:do_deploy"
 
