@@ -143,3 +143,6 @@ remove_default_getty_service () {
 }
 
 # /data is created empty; overlayfs-etc creates its dirs on first boot.
+
+IMAGE_NAME_SUFFIX = "-eval"
+
