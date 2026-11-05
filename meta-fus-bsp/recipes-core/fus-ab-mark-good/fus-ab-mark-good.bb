@@ -11,8 +11,6 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 SRC_URI = "file://fus-ab-mark-good \
            file://fus-ab-mark-good.service"
 
-S = "${WORKDIR}"
-
 inherit systemd allarch
 
 SYSTEMD_SERVICE:${PN} = "fus-ab-mark-good.service"

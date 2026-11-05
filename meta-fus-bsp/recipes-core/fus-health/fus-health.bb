@@ -12,7 +12,6 @@ SRC_URI = " \
     file://fus-health-confirm.timer \
     file://fus-health-monitor.conf \
 "
-S = "${WORKDIR}"
 
 inherit allarch systemd features_check
 REQUIRED_DISTRO_FEATURES = "fus-update"

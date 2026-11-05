@@ -24,7 +24,6 @@ SRC_URI = " \
     file://test-pending-state.sh \
     file://test-update-confirm.sh \
 "
-S = "${WORKDIR}"
 
 # allarch: shell + units only, no arch-specific content.
 inherit allarch systemd features_check

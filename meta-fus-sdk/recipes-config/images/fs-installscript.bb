@@ -15,9 +15,11 @@ ARCH_armv7a = "arm"
 ARCH_aarch64 = "arm64"
 
 SRC_URI = " \
-           file://install.txt \
-           file://update-uboot-nboot-sysimg.txt\
-		  "
+    file://install.txt \
+    file://update-uboot-nboot-sysimg.txt\
+"
+
+S = "${UNPACKDIR}"
 
 DEPENDS:append = " u-boot-mkimage-native"
 

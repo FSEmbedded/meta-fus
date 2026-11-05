@@ -13,8 +13,6 @@ SRC_URI = " \
     file://fus-usb-update.sh \
 "
 
-S = "${WORKDIR}"
-
 inherit systemd allarch fus-selfcheck features_check
 REQUIRED_DISTRO_FEATURES = "fus-update"
 

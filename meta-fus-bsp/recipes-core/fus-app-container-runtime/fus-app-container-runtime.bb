@@ -18,7 +18,6 @@ SRC_URI = " \
     file://fus-app-container-bootguard.service \
     file://fus-app-container-mount.service \
 "
-S = "${WORKDIR}"
 
 # allarch: shell + units + a text cert, no arch-specific content.
 inherit allarch systemd fus-selfcheck features_check

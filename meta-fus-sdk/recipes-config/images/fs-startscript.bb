@@ -10,13 +10,15 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 PR = "r0"
 
 SRC_URI = " \
-           file://fsdistro-x11.sh \
-           file://fsalias.sh \
-           file://systemd-fsgetty-generator \
-           file://81-wired-lan.network \
-           file://99-TSC2004-touchscreen.rules \
-           file://99-SX8654-touchscreen.rules "
+    file://fsdistro-x11.sh \
+    file://fsalias.sh \
+    file://systemd-fsgetty-generator \
+    file://81-wired-lan.network \
+    file://99-TSC2004-touchscreen.rules \
+    file://99-SX8654-touchscreen.rules \
+"
 
+S = "${UNPACKDIR}"
 
 HAS_X11 = "${@bb.utils.contains("DISTRO_FEATURES", "x11", "yes", "no", d)}"
 

@@ -10,8 +10,6 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 
 SRC_URI = "file://data.mount.in"
 
-S = "${WORKDIR}"
-
 inherit systemd allarch
 
 # systemd derives a .mount unit's name from its mount path (escaped). The

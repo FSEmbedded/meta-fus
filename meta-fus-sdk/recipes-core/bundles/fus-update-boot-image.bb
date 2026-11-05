@@ -23,8 +23,6 @@ do_deploy[depends] += "${@bb.utils.contains('MACHINE_FEATURES', 'optee', 'optee-
 # output is machine specific (IMAGE_BOOT_FILES + kernel are per machine).
 PACKAGE_ARCH = "${MACHINE_ARCH}"
 
-S = "${WORKDIR}"
-
 # fixed FAT volume serial removes the one random field mkfs.vfat would
 # generate per build; the image is still not bit-identical across builds,
 # mcopy stamps directory entries with wall-clock time.

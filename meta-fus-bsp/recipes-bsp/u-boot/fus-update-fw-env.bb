@@ -14,7 +14,6 @@ SRC_URI = " \
     file://fus-uboot-env-setup \
     file://fus-uboot-env-setup.service \
 "
-S = "${WORKDIR}"
 
 inherit systemd features_check
 REQUIRED_COMBINED_FEATURES = "fus-update-ab"
