@@ -28,7 +28,7 @@ DISTROOVERRIDES:append = "${@'' if bb.utils.filter('COMBINED_FEATURES', 'fus-upd
 
 # switch init manager to systemd; overlayfs.bbclass requires systemd.
 VIRTUAL-RUNTIME_init_manager ?= "systemd"
-DISTRO_FEATURES_BACKFILL_CONSIDERED += "sysvinit"
+DISTRO_FEATURES_OPTED_OUT += "sysvinit"
 
 # RAUC bundle compatible string — the device identity. defined here
 # (globally parsed) so it is identical between the device's system.conf
