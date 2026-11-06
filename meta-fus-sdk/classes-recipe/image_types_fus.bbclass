@@ -14,9 +14,6 @@ do_rename_wic_image() {
     cd ${IMGDEPLOYDIR}
     cp ${IMAGE_NAME}.wic ${IMAGE_NAME}.sysimg
     ln -sf ${IMAGE_NAME}.sysimg ${IMAGE_BASENAME}-${MACHINE}.sysimg
-    # remove old images
-    rm -f ${IMAGE_NAME}.wic
-    rm -f ${IMAGE_BASENAME}-${MACHINE}.wic
     cd -
 }
 
@@ -28,9 +25,6 @@ do_rename_wic_gz_image() {
     if [ "${FUS_EMMC_SYSIMG_ALIAS}" = "1" ]; then
         ln -sf ${IMAGE_BASENAME}-${MACHINE}.sysimg emmc-${MACHINE}${IMAGE_NAME_SUFFIX}.sysimg
     fi
-    # remove old images
-    rm -f ${IMAGE_NAME}.wic
-    rm -f ${IMAGE_BASENAME}-${MACHINE}.wic.gz
     cd -
 }
 
