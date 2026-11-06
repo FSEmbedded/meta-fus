@@ -5,9 +5,9 @@ DESCRIPTION = "u-boot bootloader for F&S boards and modules"
 require recipes-bsp/u-boot/u-boot.inc
 
 PROVIDES += "u-boot"
-DEPENDS:append = " python3 dtc-native bison-native libarchive-native xxd-native "
+DEPENDS:append = " dtc-native bison-native libarchive-native xxd-native "
 
-RDEPENDS:${PN}:append = " fs-installscript"
+do_deploy[depends] += "fs-installscript:do_deploy"
 
 SCMVERSION ??= "y"
 LOCALVERSION ??= "-F+S"
@@ -37,7 +37,7 @@ UBOOT_FILE = "${UBOOT_MAKE_TARGET}"
 FIRMWARE_DIR = "board/F+S/NXP-Firmware/${UBOOT_CONFIG_BASENAME}"
 
 inherit deploy
-# fus-selfcheck lives in meta-fus-sdk: inherit it only where A/B is in effect.
+# fus-selfcheck lives in meta-fsup: inherit it only where A/B is in effect.
 inherit_defer ${@bb.utils.contains('COMBINED_FEATURES', 'fus-update-ab', 'fus-selfcheck', '', d)}
 
 # assert the defconfig can read the zstd squashfs.

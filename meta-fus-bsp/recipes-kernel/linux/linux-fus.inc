@@ -5,7 +5,7 @@ LICENSE = "GPL-2.0-only"
 LIC_FILES_CHKSUM = "file://COPYING;md5=6bc538ed5bd9a7fc9398086aedcd7e46"
 
 inherit kernel
-# fus-selfcheck lives in meta-fus-sdk: inherit it only where A/B is in effect.
+# fus-selfcheck lives in meta-fsup: inherit it only where A/B is in effect.
 inherit_defer ${@bb.utils.contains('COMBINED_FEATURES', 'fus-update-ab', 'fus-selfcheck', '', d)}
 
 SUMMARY = "Linux Kernel for F&S i.MX6/7/8/9-based boards and modules"
