@@ -78,7 +78,7 @@ CYCLONEDX_EXPORT_DIR = "${DEPLOY_DIR_IMAGE}/cyclonedx-export/${IMAGE_BASENAME}"
 # switch init manager to systemd; overlayfs.bbclass requires systemd.
 DISTRO_FEATURES:append = " systemd"
 VIRTUAL-RUNTIME_init_manager ?= "systemd"
-DISTRO_FEATURES_BACKFILL_CONSIDERED += "sysvinit"
+DISTRO_FEATURES_OPTED_OUT += "sysvinit"
 
 # Policy: the A/B update channel, which makes security updates deliverable
 # over the support period. It comes with the update layer and is on by
