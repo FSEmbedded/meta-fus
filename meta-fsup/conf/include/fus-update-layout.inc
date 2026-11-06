@@ -20,7 +20,9 @@ FUS_UPDATE_DATA_MOUNT_OPTIONS  ?= "defaults,noatime,nodev,nosuid,noexec"
 # app payload lives under /opt/<package>; the mount/symlink/bake point for
 # all three update modes. the binary is at <mount>/usr/bin.
 FUS_UPDATE_APP_MOUNT           ?= "/opt/fus-app"
-FUS_UPDATE_HEALTH_DIR          ?= "/etc/fus-app/health.d"
+# health probes live on the read-only rootfs: they change only with an
+# update, and the persistent /etc overlay cannot shadow or keep stale ones.
+FUS_UPDATE_HEALTH_DIR          ?= "/usr/lib/fus-app/health.d"
 
 # GPT partition names == /dev/disk/by-partlabel/<name>; must match the F&S
 # U-Boot native A/B expectation (include/configs/<machine>.h). keep names
