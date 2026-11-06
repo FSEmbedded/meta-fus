@@ -1,13 +1,18 @@
 #!/bin/sh
-# Run every executable probe in the health.d dir; fail if any probe fails.
+# Run every probe in the health.d dir; fail if any probe fails or cannot run.
 # A passing run lets boot-complete.target be reached -> rauc-mark-good runs.
 set -u
 DIR="${FUS_HEALTH_DIR:-/usr/lib/fus-app/health.d}"
 [ -d "$DIR" ] || { logger -t fus-health "no $DIR -> healthy (nothing to check)"; exit 0; }
 rc=0
 for p in "$DIR"/*; do
-    [ -x "$p" ] || continue
-    if "$p"; then
+    # an empty dir leaves the literal glob; a dangling link is a broken probe
+    [ -e "$p" ] || [ -L "$p" ] || continue
+    # a probe that cannot run (mode bits, noexec mount) must not pass the gate
+    if [ ! -x "$p" ]; then
+        logger -t fus-health "probe NOT EXECUTABLE: $(basename "$p")"
+        rc=1
+    elif "$p"; then
         logger -t fus-health "probe OK: $(basename "$p")"
     else
         logger -t fus-health "probe FAILED: $(basename "$p")"
