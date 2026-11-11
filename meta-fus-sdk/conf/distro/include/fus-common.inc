@@ -68,7 +68,8 @@ CYCLONEDX_SPEC_VERSION ?= "1.6"
 # adding non-runtime packages is broken in meta-cyclonedx revision
 # 372b152f94397b68dd9d9c4f5ee06b24c2c7fa1d, so keep runtime-only.
 CYCLONEDX_RUNTIME_PACKAGES_ONLY ?= "1"
-CYCLONEDX_EXTRA_RUNTIME_RECIPES += " u-boot-fus"
+CYCLONEDX_EXTRA_RUNTIME_RECIPES:append = "u-boot-fus"
+CYCLONEDX_EXTRA_RUNTIME_RECIPES:append:mx8-generic-bsp= " imx-atf optee-os"
 
 # the class defaults to one shared export dir, so two images -- or one image
 # for two machines -- built in the same TMPDIR collide on the bom/vex files.
