@@ -25,3 +25,7 @@ IMAGE_LINGUAS = ""
 FUS_EMMC_SYSIMG_ALIAS = "0"
 
 EXTRA_IMAGE_FEATURES:remove = "debug-tweaks"
+
+CORE_IMAGE_EXTRA_INSTALL += " \
+    auditd \
+"
