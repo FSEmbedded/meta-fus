@@ -6,11 +6,16 @@ require recipes-core/bundles/fus-bundle-common.inc
 # the device's bootloader slot exists only with this flag (rauc-conf.bbappend).
 REQUIRED_MACHINE_FEATURES = "fus-update-bootloader"
 
+# u-boot filepaths, for unsigned and signed bootloader
+filepath_unsigned = "Firmware/uboot-${UBOOT_CONFIG_BASENAME}.fs"
+filepath_signed = "Signed_Images/u-boot-fus/uboot-${UBOOT_CONFIG_BASENAME}-signed.fs"
+
 # type boot ships the deployed file unchanged; the install hook writes it.
 RAUC_BUNDLE_SLOTS = "bootloader"
 RAUC_SLOT_bootloader = "u-boot-fus"
 RAUC_SLOT_bootloader[type] = "boot"
-RAUC_SLOT_bootloader[file] = "Firmware/uboot-${UBOOT_CONFIG_BASENAME}.fs"
+filepath = "${@bb.utils.contains('DISTRO_FEATURES', 'fus-image-signing', "${filepath_signed}", "${filepath_unsigned}", d)}"
+RAUC_SLOT_bootloader[file] = "${filepath}"
 RAUC_SLOT_bootloader[depends] = "u-boot-fus:do_deploy"
 RAUC_SLOT_bootloader[hooks] = "install"
 

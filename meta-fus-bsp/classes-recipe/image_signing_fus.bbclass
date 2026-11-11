@@ -54,12 +54,16 @@ do_sign() {
     
     # Make sure deploy directory exists
     mkdir -p ${DEPLOY_DIR_IMAGE}/Signed_Images/${PN}-${PV}/
+    rm -f ${DEPLOY_DIR_IMAGE}/Signed_Images/${PN}-${PV}/*
     
     # Copy all files that have been signed in this step
     files=$(ssh ${SIGNING_SERVER} "list")
     for file in $files; do
         scp -O ${SIGNING_SERVER}:/output/${file} ${DEPLOY_DIR_IMAGE}/Signed_Images/${PN}-${PV}/
     done
+    cd ${DEPLOY_DIR_IMAGE}/Signed_Images/
+    ln -sfn ${PN}-${PV} ${PN}
+    cd -
 
     # Clean up server side after operation
     ssh ${SIGNING_SERVER} "clean"

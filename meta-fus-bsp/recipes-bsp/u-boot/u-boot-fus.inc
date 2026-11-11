@@ -107,4 +107,8 @@ do_deploy:append() {
 	done
 }
 
+do_sign:append() {
+	mv ${DEPLOY_DIR_IMAGE}/Signed_Images/${PN}-${PV}/uboot_*.fs ${DEPLOY_DIR_IMAGE}/Signed_Images/${PN}-${PV}/uboot-${UBOOT_CONFIG_BASENAME}-signed.fs
+}
+
 PACKAGE_ARCH = "${MACHINE_ARCH}"
