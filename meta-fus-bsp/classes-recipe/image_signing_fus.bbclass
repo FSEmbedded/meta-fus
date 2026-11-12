@@ -41,6 +41,18 @@ do_sign() {
         bbfatal "SIGNING_CPU not set for ${MACHINE}"
     fi
 
+    exec 9>"${TMPDIR}/signing-server.lock"
+
+    # Wait until the signing server is available
+    bbnote "Waiting for signing server lock..."
+
+    while ! flock -xn 9; do
+        bbnote "Signing server busy. Retrying in 2 seconds..."
+        sleep 2
+    done
+
+    bbnote "Signing server lock acquired"
+
     # Remove old signed binaries if there are any
     ssh ${SIGNING_SERVER} "clean"
 
