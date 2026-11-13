@@ -194,6 +194,7 @@ else
 	add_layer "meta-openembedded/meta-filesystems"
 	add_layer "meta-qt6"
 	add_layer "meta-cyclonedx"
+	add_layer "meta-security"
 
 	##
 	# Run layer dependend init
