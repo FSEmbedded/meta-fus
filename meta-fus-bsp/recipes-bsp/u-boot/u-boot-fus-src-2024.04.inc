@@ -3,4 +3,4 @@
 # image needs other environment settings.
 LICENSE = "GPL-2.0-or-later"
 LIC_FILES_CHKSUM = "file://Licenses/README;md5=2ca5f2c35c8cc335f0a19756634782f1"
-SRCREV = "dfc8c19da72e184eb58170e82c051cbf601ebd85"
+SRCREV = "a35a17611daf558d09ab334ee22e439dc5baf64e"
