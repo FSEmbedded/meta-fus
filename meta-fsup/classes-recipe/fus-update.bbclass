@@ -89,15 +89,6 @@ ROOTFS_POSTPROCESS_COMMAND      += "fus_update_link_preinit_sh; fus_update_creat
 fus_update_link_preinit_sh() {
     ln -sf preinit ${IMAGE_ROOTFS}${base_sbindir}/preinit.sh
 }
-# poky has no knob for the /etc overlay's own mount flags: add them to the
-# generated preinit. :append runs after poky's deferred preinit step.
-# Opt out per image: ROOTFS_POSTPROCESS_COMMAND:remove = "fus_update_etc_noexec"
-ROOTFS_POSTPROCESS_COMMAND:append = " fus_update_etc_noexec"
-fus_update_etc_noexec() {
-    sed -i 's/metacopy=off/&,nosuid,nodev,noexec/' ${IMAGE_ROOTFS}${base_sbindir}/preinit
-    [ "$(grep -c 'metacopy=off,nosuid,nodev,noexec' ${IMAGE_ROOTFS}${base_sbindir}/preinit)" = 1 ] ||
-        bbfatal "fus-update: cannot add nosuid,nodev,noexec to exactly one /etc overlay mount in ${base_sbindir}/preinit"
-}
 fus_update_create_data_mountpoint() {
     install -d ${IMAGE_ROOTFS}${FUS_UPDATE_DATA_MOUNT}
 }
