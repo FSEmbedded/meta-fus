@@ -28,12 +28,12 @@ FUS_UPDATE_HEALTH_DIR          ?= "/usr/lib/fus-app/health.d"
 # U-Boot native A/B expectation (include/configs/<machine>.h). keep names
 # plain alphanumeric: the systemd mount unit derives its name and the
 # by-partlabel device from them without extra escaping.
-FUS_UPDATE_PARTLABEL_BOOT_A    ?= "BOOT_A"
-FUS_UPDATE_PARTLABEL_BOOT_B    ?= "BOOT_B"
-FUS_UPDATE_PARTLABEL_ROOT_A    ?= "Root_A"
-FUS_UPDATE_PARTLABEL_ROOT_B    ?= "Root_B"
-FUS_UPDATE_PARTLABEL_APP_A     ?= "App_A"
-FUS_UPDATE_PARTLABEL_APP_B     ?= "App_B"
+FUS_UPDATE_PARTLABEL_BOOT_A    ?= "boot_A"
+FUS_UPDATE_PARTLABEL_BOOT_B    ?= "boot_B"
+FUS_UPDATE_PARTLABEL_ROOT_A    ?= "rootfs_A"
+FUS_UPDATE_PARTLABEL_ROOT_B    ?= "rootfs_B"
+FUS_UPDATE_PARTLABEL_APP_A     ?= "app_A"
+FUS_UPDATE_PARTLABEL_APP_B     ?= "app_B"
 FUS_UPDATE_PARTLABEL_DATA      ?= "data"
 
 # slot sizes (MiB, bare numbers).

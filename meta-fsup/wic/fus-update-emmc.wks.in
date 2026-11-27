@@ -7,12 +7,12 @@
 # partition only.
 #
 # Layout (sizes + names from conf/include/fus-update-layout.inc):
-#   ┌────────┬────────┬────────┬────────┬───────┬───────┬──────┐
-#   │ BOOT_A │ BOOT_B │ Root_A │ Root_B │ App_A │ App_B │ data │
-#   │ vfat   │ vfat   │ squash │ squash │ squash│ squash│ ext4 │
-#   └────────┴────────┴────────┴────────┴───────┴───────┴──────┘
+#   ┌────────┬────────┬──────────┬──────────┬────────┬────────┬──────┐
+#   │ boot_A │ boot_B │ rootfs_A │ rootfs_B │ app_A  │ app_B  │ data │
+#   │ vfat   │ vfat   │ squash   │ squash   │ squash │ squash │ ext4 │
+#   └────────┴────────┴──────────┴──────────┴────────┴────────┴──────┘
 #
-# Slot mapping (RAUC): boot.0/.1 = BOOT_A/B, rootfs.0/.1 = Root_A/B,
+# Slot mapping (RAUC): boot.0/.1 = boot_A/B, rootfs.0/.1 = rootfs_A/B,
 # appfs.0/.1 = App_A/B (mounted read-only at /opt/fus-app by fus-app-mount).
 # /data is the persistent partition (overlayfs-etc upper/work + RAUC data).
 #

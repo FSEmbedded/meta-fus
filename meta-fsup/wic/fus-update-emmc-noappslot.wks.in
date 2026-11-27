@@ -8,10 +8,10 @@
 # the persistent /data partition; in rootfs mode it is baked into the rootfs
 # squashfs. The OS A/B layout (boot + rootfs slots) is unchanged either way.
 #
-#   ┌────────┬────────┬────────┬────────┬──────┐
-#   │ BOOT_A │ BOOT_B │ Root_A │ Root_B │ data │
-#   │ vfat   │ vfat   │ squash │ squash │ ext4 │
-#   └────────┴────────┴────────┴────────┴──────┘
+#   ┌────────┬────────┬──────────┬──────────┬──────┐
+#   │ boot_A │ boot_B │ rootfs_A │ rootfs_B │ data │
+#   │ vfat   │ vfat   │ squash   │ squash   │ ext4 │
+#   └────────┴────────┴──────────┴──────────┴──────┘
 #
 # U-Boot lives in the eMMC HW partitions (boot0/boot1), flashed out of band.
 # Each part directive must be a single physical line (no backslash continuation).

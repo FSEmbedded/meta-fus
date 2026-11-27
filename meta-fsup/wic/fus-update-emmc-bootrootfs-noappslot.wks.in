@@ -8,12 +8,12 @@
 # in its defconfig). The rootfs slots are therefore partitions
 # 1 and 2; .rootfs_part_A/B=1/2 in the U-Boot env redirect matches this.
 #
-#   ┌────────┬────────┬──────┐
-#   │ Root_A │ Root_B │ data │
-#   │ squash │ squash │ ext4 │
-#   └────────┴────────┴──────┘
+#   ┌──────────┬──────────┬──────┐
+#   │ rootfs_A │ rootfs_B │ data │
+#   │ squash   │ squash   │ ext4 │
+#   └──────────┴──────────┴──────┘
 #
-# Slot mapping (RAUC): rootfs.0/.1 = Root_A/B and carry the bootname (no parent,
+# Slot mapping (RAUC): rootfs.0/.1 = rootfs_A/B and carry the bootname (no parent,
 # no boot slot). /data is the persistent partition (overlayfs-etc upper/work +
 # RAUC data; app baked into the rootfs in app=rootfs mode).
 #
